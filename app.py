@@ -8,11 +8,9 @@ st.set_page_config(page_title="Ultimate Millennial UK Pub Quiz", page_icon="🇬
 st.title("🇬🇧 The Ultimate Millennial UK Pub Quiz")
 st.write("Tailored for the 30-40 generation. Enter your name, answer the 20 questions, and submit to join the live leaderboard!")
 
-# Initialize the shared leaderboard using Streamlit's experimental shared state
-if "leaderboard" not in st.experimental_singleton:
-    st.experimental_singleton["leaderboard"] = {}
-
-shared_leaderboard = st.experimental_singleton["leaderboard"]
+# Initialize the leaderboard in session state
+if "leaderboard" not in st.session_state:
+    st.session_state.leaderboard = {}
 
 # Define the 20 questions, choices, and correct answers
 quiz_data = [
@@ -148,8 +146,8 @@ if player_name:
                 if user_answers[i] == item["answer"]:
                     score += 1
             
-            # Save score to shared memory
-            shared_leaderboard[player_name] = score
+            # Save score to session state
+            st.session_state.leaderboard[player_name] = score
             st.success(f"Quiz complete! You scored **{score}/20**.")
             
             # Celebrate high scores
@@ -158,10 +156,10 @@ if player_name:
 
 # Sidebar Live Leaderboard
 st.sidebar.title("🏆 Live Leaderboard")
-if shared_leaderboard:
+if st.session_state.leaderboard:
     # Convert dictionary to sorted dataframe
     leaderboard_df = pd.DataFrame(
-        list(shared_leaderboard.items()), 
+        list(st.session_state.leaderboard.items()), 
         columns=["Player Name", "Score (Out of 20)"]
     ).sort_values(by="Score (Out of 20)", ascending=False).reset_index(drop=True)
     
